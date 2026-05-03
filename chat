@@ -1,0 +1,347 @@
+import React, { useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import { Search, ShoppingBag, Heart, User, Lock, Package, BarChart3, Plus, Archive, Truck, MapPin, Filter, Sparkles, Eye, Edit3, CheckCircle2 } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+const sellers = [
+  { id: "seller-1", name: "Martu", email: "martu@feria.com" },
+  { id: "seller-2", name: "Cami", email: "cami@feria.com" },
+  { id: "seller-3", name: "Sofi", email: "sofi@feria.com" },
+];
+
+const initialProducts = [
+  {
+    id: "p1",
+    sellerId: "seller-1",
+    title: "Campera vintage cuero",
+    gender: "Mujer",
+    category: "Camperas",
+    price: 68000,
+    size: "M",
+    condition: "Excelente",
+    status: "active",
+    brand: "Zara",
+    color: "Negro",
+    measurements: "Hombros 42 cm · Largo 58 cm · Sisa 48 cm",
+    image: "https://images.unsplash.com/photo-1543076447-215ad9ba6923?q=80&w=1200&auto=format&fit=crop",
+  },
+  {
+    id: "p2",
+    sellerId: "seller-2",
+    title: "Sweater tejido crema",
+    gender: "Mujer",
+    category: "Sweaters",
+    price: 32000,
+    size: "S",
+    condition: "Muy bueno",
+    status: "active",
+    brand: "Pull & Bear",
+    color: "Crema",
+    measurements: "Largo 54 cm · Manga 61 cm · Pecho 45 cm",
+    image: "https://images.unsplash.com/photo-1604176354204-9268737828e4?q=80&w=1200&auto=format&fit=crop",
+  },
+  {
+    id: "p3",
+    sellerId: "seller-3",
+    title: "Pantalón sastrero gris",
+    gender: "Hombre",
+    category: "Pantalones",
+    price: 41000,
+    size: "40",
+    condition: "Excelente",
+    status: "active",
+    brand: "Hugo Boss",
+    color: "Gris",
+    measurements: "Cintura 42 cm · Largo 101 cm · Tiro 28 cm",
+    image: "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?q=80&w=1200&auto=format&fit=crop",
+  },
+  {
+    id: "p4",
+    sellerId: "seller-1",
+    title: "Remera washed oversize",
+    gender: "Hombre",
+    category: "Remeras",
+    price: 18500,
+    size: "L",
+    condition: "Bueno",
+    status: "reserved",
+    brand: "Urban Outfitters",
+    color: "Lila lavado",
+    measurements: "Pecho 57 cm · Largo 72 cm",
+    image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=1200&auto=format&fit=crop",
+  },
+  {
+    id: "p5",
+    sellerId: "seller-2",
+    title: "Pollera mini denim",
+    gender: "Mujer",
+    category: "Polleras",
+    price: 24000,
+    size: "XS",
+    condition: "Muy bueno",
+    status: "sold",
+    brand: "Bershka",
+    color: "Azul denim",
+    measurements: "Cintura 34 cm · Largo 38 cm · Cadera 44 cm",
+    image: "https://images.unsplash.com/photo-1594223274512-ad4803739b7c?q=80&w=1200&auto=format&fit=crop",
+  },
+  {
+    id: "p6",
+    sellerId: "seller-3",
+    title: "Cartera baguette rosa",
+    gender: "Mujer",
+    category: "Accesorios",
+    price: 27500,
+    size: "Único",
+    condition: "Excelente",
+    status: "active",
+    brand: "Armani Exchange",
+    color: "Rosa vintage",
+    measurements: "Ancho 25 cm · Alto 15 cm · Profundidad 7 cm",
+    image: "https://images.unsplash.com/photo-1594223274512-ad4803739b7c?q=80&w=1200&auto=format&fit=crop",
+  },
+];
+
+const categories = ["Tops", "Remeras", "Pantalones", "Polleras", "Sweaters", "Buzos", "Camperas", "Accesorios", "Ropa deportiva", "Calzado"];
+const statusLabel = { active: "Disponible", reserved: "Reservado", sold: "Vendido", draft: "Borrador", archived: "Archivado" };
+
+function money(value) {
+  return new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(value);
+}
+
+function ProductCard({ product, onAdd }) {
+  const available = product.status === "active";
+  return (
+    <motion.div layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+      <Card className="overflow-hidden rounded-3xl border-[#eadce7] bg-[#fffaf7]/90 shadow-sm">
+        <div className="relative aspect-[4/5] overflow-hidden bg-[#efe3ea]">
+          <img src={product.image} alt={product.title} className="h-full w-full object-cover transition duration-700 hover:scale-105" />
+          <div className="absolute left-3 top-3 rounded-full bg-[#fffaf7]/90 px-3 py-1 text-xs tracking-wide text-[#3a3035]">{statusLabel[product.status]}</div>
+          <button className="absolute right-3 top-3 rounded-full bg-[#fffaf7]/90 p-2 text-[#3a3035]"><Heart size={16} /></button>
+        </div>
+        <CardContent className="p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-xs uppercase tracking-[0.22em] text-[#9a718b]">{product.brand}</p>
+              <h3 className="mt-1 font-serif text-xl text-[#22191d]">{product.title}</h3>
+            </div>
+            <p className="whitespace-nowrap text-base font-semibold text-[#22191d]">{money(product.price)}</p>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2 text-xs text-[#5a4c52]">
+            <span className="rounded-full bg-[#f1e5ec] px-3 py-1">{product.gender}</span>
+            <span className="rounded-full bg-[#f1e5ec] px-3 py-1">{product.category}</span>
+            <span className="rounded-full bg-[#f1e5ec] px-3 py-1">Talle {product.size}</span>
+          </div>
+          <p className="mt-3 text-sm text-[#6b5a61]">{product.measurements}</p>
+          <Button onClick={() => onAdd(product)} disabled={!available} className="mt-4 w-full rounded-2xl bg-[#22191d] text-[#fffaf7] hover:bg-[#4f3446] disabled:opacity-40">
+            {available ? "Agregar al carrito" : "No disponible"}
+          </Button>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+}
+
+function PublicShop({ products, cart, setCart }) {
+  const [gender, setGender] = useState("Todos");
+  const [category, setCategory] = useState("Todas");
+  const [query, setQuery] = useState("");
+
+  const filtered = useMemo(() => products.filter((p) =>
+    (gender === "Todos" || p.gender === gender) &&
+    (category === "Todas" || p.category === category) &&
+    `${p.title} ${p.brand} ${p.category}`.toLowerCase().includes(query.toLowerCase())
+  ), [products, gender, category, query]);
+
+  const addToCart = (product) => {
+    if (!cart.find((item) => item.id === product.id)) setCart([...cart, product]);
+  };
+
+  return (
+    <div>
+      <section className="relative overflow-hidden rounded-[2rem] bg-[#241b20] px-6 py-16 text-[#fffaf7] shadow-xl md:px-14">
+        <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, #d9a9ca 0, transparent 28%), radial-gradient(circle at 80% 10%, #96718c 0, transparent 25%), radial-gradient(circle at 50% 90%, #f5dacd 0, transparent 24%)" }} />
+        <div className="relative grid items-center gap-10 md:grid-cols-[1.1fr_.9fr]">
+          <div>
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#fffaf7]/30 px-4 py-2 text-xs uppercase tracking-[0.28em]"><Sparkles size={14}/> Curated vintage drop</p>
+            <h1 className="max-w-3xl font-serif text-5xl leading-tight md:text-7xl">Feria americana boutique, una sola tienda, muchas prendas únicas.</h1>
+            <p className="mt-5 max-w-xl text-lg text-[#eadce7]">Comprá piezas seleccionadas de hombre y mujer, con envío calculado por código postal o retiro en Highland Park.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button className="rounded-2xl bg-[#fffaf7] px-6 text-[#22191d] hover:bg-[#eadce7]">Ver catálogo</Button>
+              <Button variant="outline" className="rounded-2xl border-[#fffaf7]/50 bg-transparent px-6 text-[#fffaf7] hover:bg-[#fffaf7]/10">Retiro Highland Park</Button>
+            </div>
+          </div>
+          <div className="rounded-[2rem] border border-[#fffaf7]/20 bg-[#fffaf7]/10 p-4 backdrop-blur">
+            <img className="aspect-[4/5] w-full rounded-[1.5rem] object-cover" src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=1200&auto=format&fit=crop" alt="Editorial vintage" />
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-10 grid gap-4 md:grid-cols-[1fr_auto_auto]">
+        <div className="flex items-center gap-3 rounded-3xl border border-[#eadce7] bg-white/70 px-4 py-3">
+          <Search size={18} className="text-[#9a718b]" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar por prenda, marca o categoría" className="w-full bg-transparent text-sm outline-none" />
+        </div>
+        <div className="flex gap-2 rounded-3xl border border-[#eadce7] bg-white/70 p-2">
+          {['Todos', 'Mujer', 'Hombre'].map((g) => <button key={g} onClick={() => setGender(g)} className={`rounded-2xl px-4 py-2 text-sm ${gender === g ? 'bg-[#22191d] text-white' : 'text-[#5a4c52]'}`}>{g}</button>)}
+        </div>
+        <div className="flex items-center gap-2 rounded-3xl border border-[#eadce7] bg-white/70 px-4 py-3">
+          <Filter size={16} />
+          <select value={category} onChange={(e) => setCategory(e.target.value)} className="bg-transparent text-sm outline-none">
+            <option>Todas</option>
+            {categories.map((c) => <option key={c}>{c}</option>)}
+          </select>
+        </div>
+      </section>
+
+      <section className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((product) => <ProductCard key={product.id} product={product} onAdd={addToCart} />)}
+      </section>
+    </div>
+  );
+}
+
+function CartPanel({ cart, setCart }) {
+  const [postal, setPostal] = useState("1611");
+  const [fulfillment, setFulfillment] = useState("shipping");
+  const subtotal = cart.reduce((sum, p) => sum + p.price, 0);
+  const shipping = fulfillment === "shipping" && cart.length ? Math.max(2500, Math.round(Number(postal || 0) * 0.8)) : 0;
+  const total = subtotal + shipping;
+
+  return (
+    <Card className="sticky top-6 rounded-3xl border-[#eadce7] bg-[#fffaf7]/95 shadow-sm">
+      <CardContent className="p-5">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-serif text-2xl">Carrito</h2>
+          <ShoppingBag size={20} />
+        </div>
+        {cart.length === 0 ? <p className="text-sm text-[#7c6b72]">Todavía no agregaste prendas.</p> : (
+          <div className="space-y-3">
+            {cart.map((p) => <div key={p.id} className="flex gap-3 rounded-2xl bg-white p-2">
+              <img src={p.image} className="h-16 w-14 rounded-xl object-cover" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{p.title}</p>
+                <p className="text-sm text-[#9a718b]">{money(p.price)}</p>
+                <button onClick={() => setCart(cart.filter((x) => x.id !== p.id))} className="text-xs text-[#7c6b72] underline">Quitar</button>
+              </div>
+            </div>)}
+            <div className="grid gap-2 pt-3">
+              <button onClick={() => setFulfillment("shipping")} className={`flex items-center gap-2 rounded-2xl border px-3 py-2 text-sm ${fulfillment === 'shipping' ? 'border-[#22191d] bg-[#f1e5ec]' : 'border-[#eadce7]'}`}><Truck size={16}/> Envío a domicilio</button>
+              <button onClick={() => setFulfillment("pickup")} className={`flex items-center gap-2 rounded-2xl border px-3 py-2 text-sm ${fulfillment === 'pickup' ? 'border-[#22191d] bg-[#f1e5ec]' : 'border-[#eadce7]'}`}><MapPin size={16}/> Retiro en Highland Park</button>
+              {fulfillment === "shipping" && <input value={postal} onChange={(e) => setPostal(e.target.value)} placeholder="Código postal" className="rounded-2xl border border-[#eadce7] bg-white px-3 py-2 text-sm outline-none" />}
+            </div>
+            <div className="space-y-1 border-t border-[#eadce7] pt-4 text-sm">
+              <div className="flex justify-between"><span>Subtotal</span><span>{money(subtotal)}</span></div>
+              <div className="flex justify-between"><span>Envío</span><span>{money(shipping)}</span></div>
+              <div className="flex justify-between text-lg font-semibold"><span>Total</span><span>{money(total)}</span></div>
+            </div>
+            <Button className="w-full rounded-2xl bg-[#22191d] text-white hover:bg-[#4f3446]">Pagar con Mercado Pago</Button>
+            <p className="text-xs text-[#7c6b72]">Al iniciar checkout, las prendas se reservan temporalmente para evitar doble venta.</p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function SellerPanel({ products, currentSeller, setCurrentSeller }) {
+  const mine = products.filter((p) => p.sellerId === currentSeller);
+  const soldMine = mine.filter((p) => p.status === "sold");
+  const revenue = soldMine.reduce((sum, p) => sum + p.price, 0);
+  const activeMine = mine.filter((p) => p.status === "active").length;
+
+  return (
+    <div className="space-y-6">
+      <Card className="rounded-3xl border-[#eadce7] bg-[#241b20] text-white">
+        <CardContent className="grid gap-5 p-6 md:grid-cols-[1fr_auto] md:items-center">
+          <div>
+            <p className="mb-2 flex items-center gap-2 text-sm text-[#eadce7]"><Lock size={15}/> Panel privado con acceso seller</p>
+            <h2 className="font-serif text-4xl">Gestión interna</h2>
+            <p className="mt-2 text-[#eadce7]">Cada vendedor edita solo sus prendas, ve inventario general y consulta únicamente sus ventas propias.</p>
+          </div>
+          <select value={currentSeller} onChange={(e) => setCurrentSeller(e.target.value)} className="rounded-2xl bg-white px-4 py-3 text-[#22191d] outline-none">
+            {sellers.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.email}</option>)}
+          </select>
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <Metric icon={<Package />} label="Mis prendas" value={mine.length} />
+        <Metric icon={<CheckCircle2 />} label="Mis activas" value={activeMine} />
+        <Metric icon={<BarChart3 />} label="Mis ventas" value={money(revenue)} />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_.9fr]">
+        <Card className="rounded-3xl border-[#eadce7] bg-[#fffaf7]/95">
+          <CardContent className="p-5">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="font-serif text-2xl">Mis productos</h3>
+              <Button className="rounded-2xl bg-[#22191d] text-white"><Plus size={16}/> Nueva prenda</Button>
+            </div>
+            <div className="space-y-3">
+              {mine.map((p) => <div key={p.id} className="grid grid-cols-[56px_1fr_auto] items-center gap-3 rounded-2xl bg-white p-2">
+                <img src={p.image} className="h-14 w-14 rounded-xl object-cover" />
+                <div>
+                  <p className="font-medium">{p.title}</p>
+                  <p className="text-sm text-[#7c6b72]">{p.category} · {money(p.price)} · {statusLabel[p.status]}</p>
+                </div>
+                <div className="flex gap-1">
+                  <Button size="sm" variant="ghost" className="rounded-xl"><Edit3 size={15}/></Button>
+                  <Button size="sm" variant="ghost" className="rounded-xl"><Archive size={15}/></Button>
+                </div>
+              </div>)}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-3xl border-[#eadce7] bg-[#fffaf7]/95">
+          <CardContent className="p-5">
+            <h3 className="mb-4 font-serif text-2xl">Inventario general</h3>
+            <div className="space-y-2">
+              {products.map((p) => <div key={p.id} className="flex items-center justify-between rounded-2xl bg-white px-3 py-3 text-sm">
+                <div className="flex min-w-0 items-center gap-2">
+                  <Eye size={15} className="text-[#9a718b]" />
+                  <span className="truncate">{p.title}</span>
+                </div>
+                <span className="ml-3 rounded-full bg-[#f1e5ec] px-3 py-1 text-xs">{statusLabel[p.status]}</span>
+              </div>)}
+            </div>
+            <p className="mt-4 text-xs text-[#7c6b72]">Vista general sin métricas ni importes de ventas ajenas.</p>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function Metric({ icon, label, value }) {
+  return <Card className="rounded-3xl border-[#eadce7] bg-[#fffaf7]/95"><CardContent className="flex items-center gap-4 p-5"><div className="rounded-2xl bg-[#f1e5ec] p-3 text-[#4f3446]">{icon}</div><div><p className="text-sm text-[#7c6b72]">{label}</p><p className="text-2xl font-semibold text-[#22191d]">{value}</p></div></CardContent></Card>;
+}
+
+export default function FeriaAmericanaMarketplace() {
+  const [view, setView] = useState("shop");
+  const [cart, setCart] = useState([]);
+  const [currentSeller, setCurrentSeller] = useState("seller-1");
+  const [products] = useState(initialProducts);
+
+  return (
+    <main className="min-h-screen bg-[#f7eee9] text-[#22191d]" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.35) 1px, transparent 1px)", backgroundSize: "34px 34px" }}>
+      <header className="mx-auto flex max-w-7xl items-center justify-between px-4 py-5 md:px-8">
+        <div>
+          <p className="text-xs uppercase tracking-[0.35em] text-[#9a718b]">Highland Park</p>
+          <h1 className="font-serif text-3xl">Feria Studio</h1>
+        </div>
+        <nav className="flex items-center gap-2 rounded-full border border-[#eadce7] bg-[#fffaf7]/80 p-1 shadow-sm backdrop-blur">
+          <button onClick={() => setView("shop")} className={`rounded-full px-4 py-2 text-sm ${view === 'shop' ? 'bg-[#22191d] text-white' : 'text-[#5a4c52]'}`}>Tienda</button>
+          <button onClick={() => setView("seller")} className={`rounded-full px-4 py-2 text-sm ${view === 'seller' ? 'bg-[#22191d] text-white' : 'text-[#5a4c52]'}`}><span className="inline-flex items-center gap-2"><User size={15}/> Panel</span></button>
+        </nav>
+      </header>
+
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 pb-12 md:px-8 lg:grid-cols-[1fr_340px]">
+        <div>{view === "shop" ? <PublicShop products={products} cart={cart} setCart={setCart} /> : <SellerPanel products={products} currentSeller={currentSeller} setCurrentSeller={setCurrentSeller} />}</div>
+        <aside><CartPanel cart={cart} setCart={setCart} /></aside>
+      </div>
+    </main>
+  );
+}
